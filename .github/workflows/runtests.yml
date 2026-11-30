@@ -14,33 +14,25 @@ jobs:
         node-version: [24.x]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
-      - name: npm install, build, and test
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run test:lint
+      - name: Build
+        run: npm run build
+      # The DB-backed suites (__tests__/api_v1, __tests__/db2) need a schema-seeded database
+      # and are run locally with `make local-test`; see #552.
+      - name: Unit tests
         env:
-          POSTGRESQL_DATABASE: myra
-          POSTGRESQL_DATABASE_TEST: myra_test
-          POSTGRESQL_HOST: db
-          POSTGRESQL_PORT: 5432
-
           PROJECT: myra_range
           ENVIRONMENT: development
           API_PORT: 8080
-          BUILD_TARGET: base
-
-          POSTGRESQL_PASSWORD: banana
-          POSTGRESQL_USER: app_dv_myra
-
           SSO_URL: https://sso-dev.pathfinder.gov.bc.ca/auth/realms/range/protocol/openid-connect
-
           CI: true
-        run: |
-          echo "$(printenv)" > .env
-          npm ci
-          make local-test-setup
-          make run-db-test
-          make local-test
+        run: npm run test:unit

@@ -30,6 +30,7 @@ Do NOT run migrations or seeds unless explicitly asked — they may overwrite ex
 | Build              | `npm run build` (gulp: babel transpile `src/` + `scripts/` → `build/`, copies config/templates) |
 | Start (production) | `npm start` → runs `build/src/server.js`                                                        |
 | Lint               | `npm run test:lint` (eslint + prettier, scans `src __tests__ __testHelpers__ __mocks__`)        |
+| Unit tests (no DB) | `npm run test:unit` (`__tests__/unit` only; safe to run locally, same as CI)                    |
 | DB migrate         | N/A — knex removed, DB schema frozen                                                            |
 | DB seed            | N/A — knex removed, seed data managed via scripts                                               |
 | Full init          | `npm run initialize_docker` (build + migrate + seed + import)                                   |
@@ -37,11 +38,11 @@ Do NOT run migrations or seeds unless explicitly asked — they may overwrite ex
 ## Docker Workflow
 
 **Container runtime: `podman` locally, `docker` on OpenShift (dev / test / prod).** The
-`make` targets and compose files invoke `docker` / `docker-compose` by name, so locally
-either alias them to `podman` / `podman-compose` or run the equivalent `podman` command
-directly. Everything that ships to OpenShift must remain Docker-compatible.
+`make` targets run compose through `$(COMPOSE)`, which defaults to `docker compose`; locally
+pass `COMPOSE="podman compose"` (e.g. `make local-test COMPOSE="podman compose"`) or run the
+equivalent `podman` command directly. Everything that ships to OpenShift must remain Docker-compatible.
 
-Two separate docker-compose projects coexist (dev = default, test = `myra-project`):
+Two separate compose projects coexist (dev = default, test = `myra-test`):
 
 | Task            | Command                                                         |
 | --------------- | --------------------------------------------------------------- |

@@ -130,7 +130,9 @@ WHERE code='TST';
 
 ### Running tests
 
-In general, there are two separate docker-compose projects that allow for isolation of the development and test environments. The development environment is the default project, and can be managed as usual through `docker-compose`. In order to run commands against the test project, you must add the `-p` flag to specify you want to use the `myra-test` project: `docker-compose -p myra-test`.
+In general, there are two separate compose projects that allow for isolation of the development and test environments. The development environment is the default project, and can be managed as usual through `docker compose`. In order to run commands against the test project, you must add the `-p` flag to specify you want to use the `myra-test` project: `docker compose -p myra-test`.
+
+The `make` targets use `docker compose` by default. To use podman, pass `COMPOSE`, e.g. `make local-test COMPOSE="podman compose"`.
 
 #### How to run tests:
 
@@ -143,16 +145,18 @@ In general, there are two separate docker-compose projects that allow for isolat
 2. Make sure test database is running (This step only has to be run if the test database is not already running):
 
    ```
-   docker-compose -f test.docker-compose.yml -p myra-test up -d db
+   docker compose -f test.docker-compose.yml -p myra-test up -d db
    ```
 
 3. Run tests:
    ```
    make local-test
    ```
-   (or run `npm run test:watch` locally for fast feedback on non-DB unit tests)
+   (or run `npm run test:unit` / `npm run test:watch` locally for fast feedback on non-DB unit tests)
 
 This way, tests run inside Docker for reproducibility, while local watch mode remains useful for quick non-DB unit test iteration.
+
+CI (`.github/workflows/runtests.yml`) runs lint, build and the non-DB unit tests (`npm run test:unit`) on every PR. The DB-backed suites (`__tests__/api_v1`, `__tests__/db2`) are run locally with `make local-test`.
 
 ## How to Contribute
 

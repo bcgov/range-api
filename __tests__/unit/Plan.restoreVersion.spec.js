@@ -139,6 +139,8 @@ describe('Plan.restoreVersion — schedule entry year validation', () => {
   it('restores normally when schedule entry dates match their schedule year', async () => {
     const validSnapshot = {
       ...baseSnapshot,
+      // Entries are re-pointed at the restored pasture, so the snapshot must contain it.
+      pastures: [{ id: 3067, plantCommunities: [] }],
       schedules: [
         {
           id: 3231,
