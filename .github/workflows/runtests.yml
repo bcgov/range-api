@@ -27,12 +27,24 @@ jobs:
       - name: Build
         run: npm run build
       # The DB-backed suites (__tests__/api_v1, __tests__/db2) need a schema-seeded database
-      # and are run locally with `make local-test`; see #552.
+      # and are run locally with `make local-test`; see #552. Unit tests never connect to the
+      # database or MinIO, but the config and minio modules require their settings at import.
       - name: Unit tests
         env:
           PROJECT: myra_range
           ENVIRONMENT: development
           API_PORT: 8080
+          POSTGRESQL_HOST: localhost
+          POSTGRESQL_PORT: 5432
+          POSTGRESQL_DATABASE: myra
+          POSTGRESQL_DATABASE_TEST: myra_test
+          POSTGRESQL_USER: app_dv_myra
+          POSTGRESQL_PASSWORD: unused
+          MINIO_ENDPOINT: localhost
+          MINIO_PORT: 9000
+          MINIO_ACCESS_KEY: unused
+          MINIO_SECRET_KEY: unused
+          MINIO_BUCKET: myra-test
           SSO_URL: https://sso-dev.pathfinder.gov.bc.ca/auth/realms/range/protocol/openid-connect
           CI: true
         run: npm run test:unit
