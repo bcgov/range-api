@@ -29,6 +29,9 @@ endif
 
 DIR := ${CURDIR}
 
+# Compose v2 plugin by default. Override for podman, e.g. `make local-test COMPOSE="podman compose"`.
+COMPOSE ?= docker compose
+
 all 		: help
 .DEFAULT 	: help
 .PHONY	    : local database close-local clean-local close-production  print-status
@@ -59,7 +62,7 @@ print-status:
 	@echo " +---------------------------------------------------------+ "
 	@echo " | BUILD_TARGET: $(BUILD_TARGET) "
 	@echo " +---------------------------------------------------------+ "
-	@echo " | Docker-Compose Config Output "
+	@echo " | Compose Config Output "
 	@echo " +---------------------------------------------------------+ "
 
 
@@ -72,7 +75,7 @@ local-env:
 
 build-local: ## -- Target : Builds the local development containers.
 	@echo "+\n++ Make: Building local Docker image ...\n+"
-	@docker-compose -f docker-compose.yml build 
+	@$(COMPOSE) -f docker-compose.yml build 
 
 setup-local: ## -- Target : Prepares the environment variables for local development.
 	@echo "+\n++ Make: Preparing project for local development ...\n+"
@@ -80,84 +83,84 @@ setup-local: ## -- Target : Prepares the environment variables for local develop
 
 run-local: ## -- Target : Runs the local development containers.
 	@echo "+\n++ Make: Running locally ...\n+"
-	@docker-compose -f docker-compose.yml up -d
+	@$(COMPOSE) -f docker-compose.yml up -d
 
 run-debug: ## -- Target : Runs the local development containers.
 	@echo "+\n++ Make: Running locally for debugging...\n+"
-	@docker-compose -f docker-compose.yml up
+	@$(COMPOSE) -f docker-compose.yml up
 
 run-db: ## -- Target : Runs the local development containers.
 	@echo "+\n++ Make: Running db locally...\n+"
-	@docker-compose -f docker-compose.yml up -d db
+	@$(COMPOSE) -f docker-compose.yml up -d db
 
 close-db: ## -- Target : Runs the local development containers.
 	@echo "+\n++ Make: Closing local db...\n+"
-	@docker-compose -f docker-compose.yml stop db
+	@$(COMPOSE) -f docker-compose.yml stop db
 
 close-db-test: ## -- Target : Runs the local development containers.
 	@echo "+\n++ Make: Closing local db for test...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test stop db
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test stop db
 
 run-db-test: ## -- Target : Runs the local development containers.
 	@echo "+\n++ Make: Running db for test locally...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test up -d db minio minio-nginx
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test up -d db minio minio-nginx
 
 close-local: ## -- Target : Closes the local development containers.
 	@echo "+\n++ Make: Closing local container ...\n+"
-	@docker-compose -f docker-compose.yml down
+	@$(COMPOSE) -f docker-compose.yml down
 
 clean-local: ## -- Target : Closes and clean local development containers.
 	@echo "+\n++ Make: Closing and cleaning local container ...\n+"
-	@docker-compose -f docker-compose.yml down -v
+	@$(COMPOSE) -f docker-compose.yml down -v
 	@rm -rf ./_app_data
 
 seed-local:
 	@echo "+\n++ Make: Seeding local database ...\n+"
-	@docker-compose -f docker-compose.yml run range_api npm run initialize_docker 
+	@$(COMPOSE) -f docker-compose.yml run range_api npm run initialize_docker 
 
 seed-local-test:
 	@echo "+\n++ Make: Seeding local test database ...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test run range_api npm run initialize_docker 
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test run range_api npm run initialize_docker 
 
 test-local-d: ## -- .
 	@echo "+\n++ Make: Running unit test ...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test up -d
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test up -d
 
 test-local: ## -- .
 	@echo "+\n++ Make: Running unit test ...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test run --rm range_api npm run test -- --forceExit
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test run --rm range_api npm run test -- --forceExit
 
 test-local-watch: ## -- .
 	@echo "+\n++ Make: Running unit test ...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test run --rm range_api npm run test:watch
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test run --rm range_api npm run test:watch
 
 build-local-test: ## -- Target : Builds the local development containers.
 	@echo "+\n++ Make: Building local Docker image ...\n+"
-	@docker-compose -f test.docker-compose.yml build
+	@$(COMPOSE) -f test.docker-compose.yml build
 
 close-local-test: ## -- Target : Closes the local development containers.
 	@echo "+\n++ Make: Closing local test container ...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test down
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test down
 
 clean-local-test: ## -- Target : Closes and clean local development containers.
 	@echo "+\n++ Make: Closing and cleaning test local container ...\n+"
-	@docker-compose -f test.docker-compose.yml -p myra-test down -v
+	@$(COMPOSE) -f test.docker-compose.yml -p myra-test down -v
 
 # E2E tests
 run-e2e:
-	@docker-compose -f e2e.docker-compose.yml -p myra-e2e up -d
+	@$(COMPOSE) -f e2e.docker-compose.yml -p myra-e2e up -d
 
 build-e2e:
-	@docker-compose -f e2e.docker-compose.yml -p myra-e2e build
+	@$(COMPOSE) -f e2e.docker-compose.yml -p myra-e2e build
 
 run-db-e2e:
-	@docker-compose -f e2e.docker-compose.yml -p myra-e2e up -d db
+	@$(COMPOSE) -f e2e.docker-compose.yml -p myra-e2e up -d db
 
 seed-e2e:
-	@docker-compose -f e2e.docker-compose.yml -p myra-e2e run range_api npm run initialize_docker 
+	@$(COMPOSE) -f e2e.docker-compose.yml -p myra-e2e run range_api npm run initialize_docker 
 
 close-db-e2e:
-	@docker-compose -f e2e.docker-compose.yml -p myra-e2e stop db
+	@$(COMPOSE) -f e2e.docker-compose.yml -p myra-e2e stop db
 
 # ------------------------------------------------------------------------------
 # Helper Commands
@@ -165,15 +168,15 @@ close-db-e2e:
 	
 database: ## <Helper> :: Executes into database container.
 	@echo "Make: Shelling into local database container ..."
-	@docker-compose -f docker-compose.yml exec db psql -U $(POSTGRESQL_USER) -W $(POSTGRESQL_DATABASE)
+	@$(COMPOSE) -f docker-compose.yml exec db psql -U $(POSTGRESQL_USER) -W $(POSTGRESQL_DATABASE)
 
 database-test: ## <Helper> :: Executes into the test database container.
 	@echo "Make: Shelling into local database container ..."
-	@docker-compose -f docker-compose.yml -p myra-test exec db psql -U $(POSTGRESQL_USER) -W $(POSTGRESQL_DATABASE_TEST)
+	@$(COMPOSE) -f docker-compose.yml -p myra-test exec db psql -U $(POSTGRESQL_USER) -W $(POSTGRESQL_DATABASE_TEST)
 
 workspace: ## <Workspcae> :: Excute into API container
 	@echo "Make: Shelling into local api container ..."
-	@docker-compose -f docker-compose.yml exec range_api bash
+	@$(COMPOSE) -f docker-compose.yml exec range_api bash
 
 help:  ## ** Display this help screen.
 	@grep -h -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'

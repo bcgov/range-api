@@ -52,6 +52,7 @@
     "db:migrate": "tsx src/libs/db2/migrate.ts",
     "db:migrate:prod": "node build/src/libs/db2/migrate.js",
     "test": "cross-env NODE_ENV=unit_test vitest run --coverage",
+    "test:unit": "cross-env NODE_ENV=unit_test vitest run __tests__/unit",
     "test:watch": "cross-env NODE_ENV=unit_test vitest",
     "test:lint": "eslint src __tests__ __testHelpers__ __mocks__ scripts",
     "import": "node build/scripts/import.js",
