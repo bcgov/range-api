@@ -280,17 +280,13 @@ export default class PlanController {
   }
 
   static async destroyAdditionalRequirement(req, res) {
-    const { body, params, user } = req;
+    const { params, user } = req;
     const { planId, requirementId } = params;
 
     checkRequiredFields(['planId', 'requirementId'], 'params', req);
 
     const agreementId = await Plan.agreementIdForPlanId(db, planId);
     await PlanRouteHelper.canUserAccessThisAgreement(db, Agreement, user, agreementId);
-
-    delete body.id;
-    delete body.planId;
-    delete body.plan_id;
 
     const result = await AdditionalRequirement.remove(db, {
       id: requirementId,
