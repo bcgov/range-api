@@ -55,3 +55,12 @@ describe('planTemplate_GrazingSchedule.docx', () => {
     expect(documentText).toContain('{$s[i].percentUse}');
   });
 });
+
+// Label must match the web UI wording (#592).
+describe.each(['planTemplate_GrazingSchedule.docx', 'planTemplate_HaycuttingSchedule.docx'])('%s', (template) => {
+  it('labels the schedule narrative "Schedule/Amendment Description"', () => {
+    const documentText = readZipEntry(path.join(projectRoot, template), 'word/document.xml').replace(/<[^>]+>/g, '');
+    expect(documentText).toContain('Schedule/Amendment Description');
+    expect(documentText).not.toContain('Schedule Description');
+  });
+});
