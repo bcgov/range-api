@@ -107,12 +107,39 @@ source ~/.nvm/nvm.sh && nvm use 25 && node build/scripts/plan_extension_exemptio
 When user reports a bug, follow this exact sequence:
 
 1. **Create GitHub issue** on correct repo (range-web for frontend, range-api for backend) with title, description, root cause, and impact
-2. **Assign** to the user (brijesh-amin)
+2. **Assign** to the user (brijesh-amin) and add to the GitHub project **"Range Digital Services"** with fields: Priority = **Medium**, Size = **Medium**, Sprint = **current sprint** — only set fields that are empty, never overwrite existing values (applies to every new issue created, bug or not; requires `gh` token with `project` scope)
 3. **Implement fix** on `dev` branch
 4. **Add/update tests** to prevent regression (existing test patterns in `__tests__/`)
 5. **Commit** using commit style `#issue-number - description`
 6. **Push** to `origin:dev`
 7. **Close** the issue with a comment pointing to the commit
+
+## Branches & Deployment
+
+- **Branches**: `dev` = dev environment, `master` = prod. `master` is kept as a fast-forward of `dev` (no merge commits).
+- **OpenShift details** (namespaces, build config and deployment names) live only in the gitignored `.env` as `OC_TOOLS_NS`, `OC_DEV_NS`, `OC_PROD_NS`, `OC_DEV_BC`, `OC_PROD_BC`, `OC_DEPLOYMENT`. Never write their values into committed files, issues, or PRs.
+- **Dev build** is auto-triggered on push to `dev`. **Prod build** has no trigger and must be started manually from `master`.
+- Deployments roll out automatically once their build's image tag updates.
+- **PDFs** are generated via CDOGS from `planTemplate_GrazingSchedule.docx` / `planTemplate_HaycuttingSchedule.docx` / `exemptionTemplate.docx` (repo root), not `templates/rup.html`.
+
+Deploy to dev: `git push origin dev`, then:
+
+```bash
+source .env
+oc get build -n $OC_TOOLS_NS | grep $OC_DEV_BC | tail -2
+oc rollout status deploy/$OC_DEPLOYMENT -n $OC_DEV_NS
+```
+
+Deploy to prod (only when asked):
+
+```bash
+source .env
+git fetch && git merge-base --is-ancestor origin/master origin/dev   # must be FF
+git push origin origin/dev:master
+oc start-build $OC_PROD_BC -n $OC_TOOLS_NS --commit=<sha>
+oc wait --for=jsonpath='{.status.phase}'=Complete build/<build-name> -n $OC_TOOLS_NS --timeout=600s
+oc rollout status deploy/$OC_DEPLOYMENT -n $OC_PROD_NS
+```
 
 ## Gotchas
 
